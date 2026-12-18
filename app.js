@@ -17,11 +17,18 @@ const DEFAULT_SERVICES = [
   { id: 'frenos', name: 'Sangrado frenos (par)', price: 15000 },
 ];
 
+window.__msStarted = true;
 const fbApp = initializeApp(firebaseConfig);
 const auth = getAuth(fbApp);
-const db = initializeFirestore(fbApp, {
-  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
-});
+let db;
+try {
+  db = initializeFirestore(fbApp, {
+    localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+  });
+} catch (err) {
+  console.warn('Sin caché offline:', err);
+  db = initializeFirestore(fbApp, {});
+}
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -88,13 +95,28 @@ $('#login-btn').addEventListener('click', async () => {
     await signInWithPopup(auth, provider);
   } catch (err) {
     if (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment') {
+      sessionStorage.setItem('ms-redirect', '1');
       await signInWithRedirect(auth, provider);
     } else if (err.code !== 'auth/popup-closed-by-user' && err.code !== 'auth/cancelled-popup-request') {
       showLoginError('No se pudo iniciar sesión: ' + (err.code || err.message));
     }
   }
 });
-getRedirectResult(auth).catch((err) => showLoginError('No se pudo iniciar sesión: ' + (err.code || err.message)));
+if (sessionStorage.getItem('ms-redirect')) {
+  sessionStorage.removeItem('ms-redirect');
+  getRedirectResult(auth).catch((err) => showLoginError('No se pudo iniciar sesión: ' + (err.code || err.message)));
+}
+
+// Si Firebase no responde, no dejar la pantalla "Cargando…" para siempre.
+let authResolved = false;
+setTimeout(() => {
+  if (authResolved) return;
+  $('#loading').hidden = true;
+  $('#login-view').hidden = false;
+  showLoginError(navigator.onLine
+    ? 'La conexión con Google está tardando. Prueba "Entrar con Google" o recarga la página.'
+    : 'Sin conexión a internet.');
+}, 8000);
 $('#logout-btn').addEventListener('click', () => { if (confirm('¿Cerrar sesión?')) signOut(auth); });
 
 function showLoginError(msg) {
@@ -102,8 +124,10 @@ function showLoginError(msg) {
 }
 
 onAuthStateChanged(auth, async (user) => {
+  authResolved = true;
   unsubs.forEach((u) => u()); unsubs = [];
   $('#loading').hidden = true;
+  $('#login-error').hidden = true;
   if (!user) {
     $('#app-view').hidden = true; $('#login-view').hidden = false;
     return;

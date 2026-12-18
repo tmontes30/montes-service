@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <div id="loading" class="loading">Cargando…</div>
@@ -112,6 +112,19 @@
 
   <div id="toast" class="toast" hidden></div>
 
-  <script type="module" src="app.js?v=3"></script>
+  <script>
+    // Si algo falla antes de que la app arranque, mostrarlo en vez de quedar "Cargando…".
+    window.__msErrors = [];
+    window.addEventListener('error', function (e) { window.__msErrors.push(e.message || String(e)); });
+    window.addEventListener('unhandledrejection', function (e) { window.__msErrors.push(String(e.reason && (e.reason.code || e.reason.message) || e.reason)); });
+    setTimeout(function () {
+      var l = document.getElementById('loading');
+      if (window.__msStarted || !l || l.hidden) return;
+      l.innerHTML = '<div style="padding:24px;text-align:center;color:#ddd">No se pudo cargar la app.<br><br>'
+        + '<small style="color:#999">' + (window.__msErrors.join('<br>') || 'Sin detalle') + '</small><br><br>'
+        + '<button onclick="location.reload()" style="padding:12px 20px;border-radius:10px;border:0;background:#e00100;color:#fff;font-weight:600">Reintentar</button></div>';
+    }, 12000);
+  </script>
+  <script type="module" src="app.js?v=4"></script>
 </body>
 </html>
