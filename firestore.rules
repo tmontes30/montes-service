@@ -1,0 +1,12 @@
+rules_version = '2';
+
+// Solo el dueño del taller puede leer y escribir.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if request.auth != null
+        && request.auth.token.email == 'tmontes30@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+  }
+}
