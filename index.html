@@ -11,14 +11,14 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <div id="loading" class="loading">Cargando…</div>
 
   <!-- Login -->
   <section id="login-view" class="login" hidden>
-    <img src="logo.png" alt="Montes Service" class="login-logo">
+    <img src="logo.png?v=3" alt="Montes Service" class="login-logo">
     <h1 class="sr-only">Montes Service</h1>
     <p>Mantenciones del taller</p>
     <button id="login-btn" class="btn primary big">Entrar con Google</button>
@@ -28,7 +28,7 @@
   <!-- App -->
   <div id="app-view" hidden>
     <header class="topbar">
-      <h1><img src="logo.png" alt="Montes Service" class="top-logo"></h1>
+      <h1><img src="logo.png?v=3" alt="Montes Service" class="top-logo"></h1>
       <button id="logout-btn" class="icon-btn" title="Cerrar sesión">Salir</button>
     </header>
 
@@ -112,6 +112,6 @@
 
   <div id="toast" class="toast" hidden></div>
 
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=3"></script>
 </body>
 </html>
